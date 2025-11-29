@@ -2,40 +2,190 @@
 
 A full-stack intelligent task management system that uses a weighted scoring algorithm to prioritize workloads. Built with **Django** (Backend) and **Vanilla JS + Tailwind CSS** (Frontend).
 
-> **Problem Solved:** Traditional to-do lists are flat. This application adds dimension by calculating *Urgency*, *Importance*, *Effort*, and *Dependency Chains* to tell you exactly what to work on next.
+> **Problem Solved:** Traditional to-do lists are flat. This app adds depth by calculating *Urgency*, *Importance*, *Effort*, and *Task Dependencies* to tell you **exactly what to work on next**.
 
 ---
 
-## ✨ Key Features
+## ✨ Features
 
-### 🚀 Core Functionality
-* **Dynamic Prioritization:** Tasks are scored and sorted instantly based on a custom algorithm.
-* **Strategy Switching:** Users can toggle between different modes:
-    * `⚖️ Smart Balance`: The default AI blend of all factors.
-    * `⚡ Fastest Wins`: Prioritizes low-effort tasks to build momentum.
-    * `💎 High Impact`: Focuses purely on Importance ratings.
-    * `📅 Deadline Driven`: Focuses strictly on due dates.
-* **Data Input:** Supports both a user-friendly form and bulk JSON input for power users.
+### 🚀 Core Features
+- **AI-like Smart Prioritization** using weighted scoring.
+- **Strategy Switching** between:
+  - ⚖️ Smart Balance
+  - ⚡ Fastest Wins (Low Effort First)
+  - 💎 High Impact (Importance Only)
+  - 📅 Deadline-Driven
+- **Bulk JSON Task Input** for power users.
+- **Frontend Score Visualization** and live-sorted lists.
 
-### 🌟 Bonus Challenges Implemented
-1.  **Eisenhower Matrix Visualization:** A 2D grid view that automatically categorizes tasks into *Do First*, *Schedule*, *Delegate*, and *Delete* quadrants.
-2.  **Intelligent Date Logic:** The backend calculates urgency based on **Business Days** (Mon-Fri), preventing weekend panic for future deadlines.
-3.  **Circular Dependency Detection:** Implemented a **Depth First Search (DFS)** algorithm to detect infinite loops (e.g., Task A blocks Task B, Task B blocks Task A). These are flagged as "BLOCKED" with a score of -1.
-4.  **Unit Testing:** Comprehensive tests for the scoring logic and edge cases.
+### 🌟 Bonus Features
+1. **Eisenhower Matrix Visualization**  
+   Auto-splits tasks into: Do First, Schedule, Delegate, Delete.
+
+2. **Business-Day Urgency Calculation**  
+   Weekends do not inflate urgency.
+
+3. **Circular Dependency Detection**  
+   DFS-powered detection to avoid infinite task loops.
+
+4. **Comprehensive Unit Tests**  
+   Validating scoring, overdue logic, dependencies, and strategy behavior.
 
 ---
 
 ## 🛠️ Tech Stack
 
-* **Backend:** Python 3.12, Django 5, Django REST Framework.
-* **Frontend:** HTML5, JavaScript (ES6), Tailwind CSS (via CDN), FontAwesome.
-* **Database:** SQLite (Default Django setup for portability).
+- **Backend:** Python 3.12, Django 5, Django REST Framework  
+- **Frontend:** HTML5, Tailwind CSS, JavaScript (ES6)  
+- **Database:** SQLite  
+- **Tools:** FontAwesome, Fetch API, DFS search logic  
 
 ---
 
-## ⚙️ Setup & Installation
+## 🚀 Setup & Installation (Step-by-Step)
 
-### 1. Clone the Repository
+Follow these steps to run the project locally.
+
+### **1. Clone & Enter Project Directory**
 ```bash
-git clone <your-repo-link>
+git clone <your-repo-url>
 cd task-analyzer
+```
+
+Ensure this folder contains:
+- `backend/`
+- `frontend/`
+- `requirements.txt`
+
+---
+
+### **2. Create & Activate Virtual Environment**
+
+#### **Windows**
+```bash
+python -m venv venv
+.\venv\Scripts\activate
+```
+
+#### **Mac/Linux**
+```bash
+python3 -m venv venv
+source venv/bin/activate
+```
+
+---
+
+### **3. Install Dependencies**
+```bash
+pip install -r requirements.txt
+```
+
+---
+
+### **4. Setup the Database**
+
+Go inside the backend folder:
+```bash
+cd backend
+python manage.py makemigrations
+python manage.py migrate
+```
+
+---
+
+### **5. Start the Django Server**
+```bash
+python manage.py runserver
+```
+
+---
+
+### **6. Open the App**
+Visit:  
+👉 **http://127.0.0.1:8000/**
+
+This serves your frontend directly.
+
+---
+
+## 🧠 Algorithm Design
+
+The scoring logic lives in:  
+`backend/tasks/scoring.py`  
+It uses a **Strategy Pattern** to switch priority modes dynamically.
+
+---
+
+### **Base Scoring Formula**
+
+$$ Score = (Urgency \times W_u) + (Importance \times W_i) + (DependencyBonus) - (Effort \times W_e) $$
+
+Where:
+- `W` = strategy-dependent weights  
+- `DependencyBonus` = bonus if task unblocks other tasks  
+
+---
+
+## 🔍 Important Algorithm Behaviors
+
+### **1. Overdue Boost**
+Overdue tasks get an exponential boost:
+
+```
+urgency = 15 + (days_overdue * 0.5)
+```
+
+### **2. Effort Penalty or Reward**
+- In Smart Balance → higher effort lowers score  
+- In Fastest Wins → low effort is mathematically rewarded:  
+  `10 / effort`
+
+### **3. Circular Dependency Detection**
+Depth-First Search flags cycles and assigns:
+
+```
+score = -1
+status = "BLOCKED"
+```
+
+---
+
+## 🧪 Running Tests
+
+Inside the backend folder:
+
+```bash
+python manage.py test tasks
+```
+
+Covers:
+- scoring
+- overdue logic
+- dependency cycles
+- strategy transitions
+
+---
+
+## 📂 Project Structure
+
+```text
+task-analyzer/
+├── backend/
+│   ├── backend/           # Project settings & URL routing
+│   ├── tasks/
+│   │   ├── models.py      # Data structure
+│   │   ├── scoring.py     # The "Brain" (Algorithm & DFS)
+│   │   ├── views.py       # API Endpoints
+│   │   ├── tests.py       # Unit Tests
+│   │   └── urls.py        # App routes
+│   └── manage.py
+│
+├── frontend/
+│   ├── index.html         # UI
+│   ├── styles.css         # Custom UI styles & effects
+│   ├── script.js          # API Integration + UI Logic
+│
+├── requirements.txt       # Dependencies
+├── run_app.bat            # Windows auto-run script
+└── README.md              # Documentation
+```
