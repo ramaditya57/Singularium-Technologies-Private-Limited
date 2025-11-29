@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Task Analyzer</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body class="text-gray-800 min-h-screen p-4 md:p-8">
+
+    <div class="max-w-7xl mx-auto">
+        <header class="mb-10 text-center text-white">
+            <h1 class="text-4xl font-extrabold mb-2 tracking-tight">
+                <i class="fa-solid fa-brain mr-2"></i>Smart Task Analyzer
+            </h1>
+            <p class="text-gray-200 text-lg opacity-90">AI-driven prioritization algorithm for your workflow</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+            <div class="lg:col-span-4 space-y-6">
+                
+                <div class="glass-panel rounded-xl shadow-xl p-6">
+                    <h2 class="text-lg font-bold mb-4 flex items-center text-gray-700">
+                        <i class="fa-solid fa-chess bg-blue-100 text-blue-600 p-2 rounded-lg mr-3"></i>
+                        Strategy
+                    </h2>
+                    <label class="block text-sm font-medium text-gray-600 mb-2">Prioritization Logic</label>
+                    <div class="relative">
+                        <select id="strategy" class="block w-full pl-3 pr-10 py-3 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md shadow-sm bg-gray-50">
+                            <option value="smart_balance">⚖️ Smart Balance (Recommended)</option>
+                            <option value="fastest_wins">⚡ Fastest Wins (Low Effort)</option>
+                            <option value="high_impact">💎 High Impact (Importance)</option>
+                            <option value="deadline">📅 Deadline Driven</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="glass-panel rounded-xl shadow-xl overflow-hidden">
+                    <div class="flex border-b border-gray-200">
+                        <button onclick="switchTab('manual')" id="tab-manual" class="flex-1 py-3 text-sm font-medium text-blue-600 bg-blue-50 border-b-2 border-blue-600 focus:outline-none transition">
+                            <i class="fa-solid fa-pen-to-square mr-1"></i> Manual Entry
+                        </button>
+                        <button onclick="switchTab('json')" id="tab-json" class="flex-1 py-3 text-sm font-medium text-gray-500 hover:text-gray-700 focus:outline-none transition">
+                            <i class="fa-solid fa-code mr-1"></i> Raw JSON
+                        </button>
+                    </div>
+
+                    <div class="p-6">
+                        <div id="manual-input-area">
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide">Task Title</label>
+                                    <input type="text" id="inp-title" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm p-2 border" placeholder="e.g., Fix Server Bug">
+                                </div>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide">Due Date</label>
+                                        <input type="date" id="inp-date" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm p-2 border">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide">Hours</label>
+                                        <input type="number" id="inp-hours" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm p-2 border" placeholder="1.5">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1">Importance (1-10)</label>
+                                    <input type="range" id="inp-imp" min="1" max="10" value="5" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                                    <div class="flex justify-between text-xs text-gray-400">
+                                        <span>Low</span>
+                                        <span id="imp-val" class="font-bold text-blue-600">5</span>
+                                        <span>High</span>
+                                    </div>
+                                </div>
+                                <button onclick="addToJson()" class="w-full bg-gray-800 text-white py-2 rounded-md hover:bg-black transition text-sm">
+                                    <i class="fa-solid fa-plus mr-1"></i> Add to List
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="json-input-area" class="hidden">
+                            <textarea id="jsonInput" rows="12" class="w-full p-3 border rounded-md font-mono text-xs bg-gray-50 text-gray-700 focus:ring-2 focus:ring-blue-500 outline-none" spellcheck="false"></textarea>
+                            <div class="text-right mt-2">
+                                <button onclick="resetData()" class="text-xs text-red-500 hover:text-red-700 underline">Reset Default</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="p-4 bg-gray-50 border-t border-gray-100">
+                        <button onclick="analyzeTasks()" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white py-3 rounded-lg hover:shadow-lg transform transition active:scale-95 font-bold text-lg">
+                            <i class="fa-solid fa-rocket mr-2"></i> Analyze Priorities
+                        </button>
+                        <p id="errorMsg" class="text-red-500 text-sm mt-3 text-center hidden bg-red-50 p-2 rounded border border-red-200"></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-8">
+                
+                <div class="glass-panel rounded-xl shadow-xl min-h-[600px] flex flex-col">
+                    <div class="p-6 border-b border-gray-200 flex flex-col sm:flex-row justify-between items-center gap-4">
+                        <div class="flex items-center">
+                            <h2 class="text-2xl font-bold text-gray-800 mr-3">Results</h2>
+                            <span id="taskCount" class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded-full">0 tasks</span>
+                        </div>
+                        
+                        <div class="flex bg-gray-100 p-1 rounded-lg">
+                            <button onclick="toggleView('list')" id="btn-list" class="px-4 py-1.5 text-sm font-medium rounded-md shadow-sm bg-white text-gray-800 transition">
+                                <i class="fa-solid fa-list mr-1"></i> List
+                            </button>
+                            <button onclick="toggleView('matrix')" id="btn-matrix" class="px-4 py-1.5 text-sm font-medium rounded-md text-gray-500 hover:text-gray-800 transition">
+                                <i class="fa-solid fa-border-all mr-1"></i> Matrix
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="p-6 flex-grow bg-white/50">
+                        
+                        <div id="loading" class="hidden h-full flex flex-col justify-center items-center text-gray-400 py-20">
+                            <i class="fa-solid fa-circle-notch fa-spin text-4xl text-blue-500 mb-4"></i>
+                            <p>Crunching the numbers...</p>
+                        </div>
+
+                        <div id="resultsArea" class="space-y-4">
+                            <div class="text-center text-gray-400 py-20 border-2 border-dashed border-gray-300 rounded-lg">
+                                <i class="fa-regular fa-clipboard text-4xl mb-3 opacity-50"></i>
+                                <p>Add tasks and click Analyze to start.</p>
+                            </div>
+                        </div>
+
+                        <div id="matrixArea" class="hidden h-full">
+                            <div class="grid grid-cols-2 gap-4 h-[500px]">
+                                <div class="quadrant bg-red-50/80 p-4 border border-red-200 rounded-lg overflow-y-auto custom-scroll relative">
+                                    <div class="sticky top-0 bg-red-50/95 pb-2 border-b border-red-100 mb-2 flex justify-between items-center">
+                                        <h3 class="font-bold text-red-800 text-sm">🔥 Do First</h3>
+                                        <span class="text-xs text-red-600">Urgent & Important</span>
+                                    </div>
+                                    <div id="q1-tasks" class="space-y-2"></div>
+                                </div>
+                                <div class="quadrant bg-blue-50/80 p-4 border border-blue-200 rounded-lg overflow-y-auto custom-scroll relative">
+                                    <div class="sticky top-0 bg-blue-50/95 pb-2 border-b border-blue-100 mb-2 flex justify-between items-center">
+                                        <h3 class="font-bold text-blue-800 text-sm">📅 Schedule</h3>
+                                        <span class="text-xs text-blue-600">Not Urgent / Important</span>
+                                    </div>
+                                    <div id="q2-tasks" class="space-y-2"></div>
+                                </div>
+                                <div class="quadrant bg-yellow-50/80 p-4 border border-yellow-200 rounded-lg overflow-y-auto custom-scroll relative">
+                                    <div class="sticky top-0 bg-yellow-50/95 pb-2 border-b border-yellow-100 mb-2 flex justify-between items-center">
+                                        <h3 class="font-bold text-yellow-800 text-sm">🤝 Delegate</h3>
+                                        <span class="text-xs text-yellow-600">Urgent / Not Important</span>
+                                    </div>
+                                    <div id="q3-tasks" class="space-y-2"></div>
+                                </div>
+                                <div class="quadrant bg-gray-50/80 p-4 border border-gray-200 rounded-lg overflow-y-auto custom-scroll relative">
+                                    <div class="sticky top-0 bg-gray-50/95 pb-2 border-b border-gray-100 mb-2 flex justify-between items-center">
+                                        <h3 class="font-bold text-gray-800 text-sm">🗑️ Delete/Later</h3>
+                                        <span class="text-xs text-gray-600">Neither</span>
+                                    </div>
+                                    <div id="q4-tasks" class="space-y-2"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

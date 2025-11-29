@@ -1,0 +1,31 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+
+# --- Django ---
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+media/
+
+# --- Virtual Environment ---
+# It is crucial to ignore these so you don't upload 5,000 library files
+venv/
+env/
+.env
+
+# --- VS Code ---
+.vscode/
+*.code-workspace
+
+# --- OS Generated Files ---
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# --- Testing ---
+.coverage
+htmlcov/
